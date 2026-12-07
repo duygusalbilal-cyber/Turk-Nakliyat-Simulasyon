@@ -1,35 +1,34 @@
 import { cities } from './cities.js';
-import { TurkeyMap } from './map.js';
+import { latLonToWorld } from './map.js';
 
 export class Navigation {
   constructor(game, map) {
     this.game = game;
     this.map = map;
-    this.currentRoute = null;
     this.createUI();
   }
 
   createUI() {
-    const navPanel = document.createElement('div');
-    navPanel.id = 'nav-panel';
-    navPanel.innerHTML = `
-      <div style="position:absolute; top:100px; left:20px; background:rgba(0,0,0,0.8); padding:15px; border-radius:10px; z-index:200; min-width:280px;">
-        <h3 style="color:#00d4ff; margin-bottom:10px;">Navigasyon</h3>
-        <label>Başlangıç:</label>
-        <select id="nav-start" style="width:100%; margin:5px 0; padding:8px;">
+    const panel = document.createElement('div');
+    panel.id = 'nav-panel';
+    panel.innerHTML = `
+      <div style="position:fixed; top:90px; left:15px; background:rgba(0,0,0,0.85); padding:15px; border-radius:12px; z-index:500; width:260px; border:1px solid #00d4ff;">
+        <h3 style="color:#00d4ff; margin:0 0 12px 0; font-size:16px;">Navigasyon</h3>
+        <label style="font-size:13px;">Başlangıç</label>
+        <select id="nav-start" style="width:100%; margin:4px 0 10px; padding:8px; border-radius:6px;">
           ${cities.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
         </select>
-        <label>Varış:</label>
-        <select id="nav-end" style="width:100%; margin:5px 0; padding:8px;">
+        <label style="font-size:13px;">Varış</label>
+        <select id="nav-end" style="width:100%; margin:4px 0 12px; padding:8px; border-radius:6px;">
           ${cities.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
         </select>
-        <button id="btn-calculate-route" style="width:100%; padding:10px; background:#00d4ff; border:none; border-radius:5px; font-weight:bold; cursor:pointer; margin-top:10px;">
+        <button id="btn-calculate-route" style="width:100%; padding:10px; background:#00d4ff; color:#000; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">
           Rota Hesapla
         </button>
-        <div id="route-info" style="margin-top:10px; font-size:0.9rem;"></div>
+        <div id="route-info" style="margin-top:12px; font-size:13px; line-height:1.4;"></div>
       </div>
     `;
-    document.getElementById('game-container').appendChild(navPanel);
+    document.body.appendChild(panel);
 
     document.getElementById('btn-calculate-route').addEventListener('click', () => this.calculate());
   }
@@ -37,37 +36,29 @@ export class Navigation {
   calculate() {
     const start = document.getElementById('nav-start').value;
     const end = document.getElementById('nav-end').value;
+    const info = document.getElementById('route-info');
+
     if (start === end) {
-      document.getElementById('route-info').innerHTML = '<span style="color:#ff6b6b;">Aynı şehir seçilemez</span>';
+      info.innerHTML = '<span style="color:#ff6b6b;">Aynı şehir seçilemez</span>';
       return;
     }
 
     const route = this.map.findRoute(start, end);
-    const info = document.getElementById('route-info');
 
     if (route) {
       const names = route.path.map(id => cities.find(c => c.id === id).name).join(' → ');
       info.innerHTML = `
-        <strong>Rota:</strong> ${names}<br>
-        <strong>Mesafe:</strong> ~${Math.round(route.distance)} km<br>
-        <strong>Tahmini süre:</strong> ~${Math.round(route.distance / 80)} saat
+        <b>Rota:</b> ${names}<br>
+        <b>Mesafe:</b> ~${route.distance} km
       `;
-      this.currentRoute = route;
-      // Kamyonu başlangıç şehrine ışınla
+
       const startCity = cities.find(c => c.id === start);
-      const pos = this.map.constructor.latLonToWorld 
-        ? { x: (startCity.lon - 35) * 85, z: (39 - startCity.lat) * 110 }
-        : { x: 0, z: 0 };
-      // Aşağıdaki satır map.js'deki fonksiyonu kullanır
-      if (this.game.truck) {
-        const worldPos = latLonToWorld(startCity.lat, startCity.lon);
-        this.game.truck.mesh.position.set(worldPos.x, 0, worldPos.z);
+      if (this.game.truck && startCity) {
+        const pos = latLonToWorld(startCity.lat, startCity.lon);
+        this.game.truck.mesh.position.set(pos.x, 0, pos.z);
       }
     } else {
       info.innerHTML = '<span style="color:#ff6b6b;">Rota bulunamadı</span>';
     }
   }
 }
-
-// map.js'den import etmek için
-import { latLonToWorld } from './map.js';

@@ -9,7 +9,6 @@ export class Truck {
         this.turnSpeed = 1.5;
         this.gear = 'N';
         this.steering = 0;
-        this.velocity = new THREE.Vector3();
         this.createTruck();
     }
 

@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const modalButtons = {
         'btn-career': 'Kariyer sistemi Aşama 5\'te eklenecek.',
-        'btn-map': 'Türkiye Haritası Aşama 2\'de eklenecek. Şu an temel 3D ortam aktif.',
+        'btn-map': 'Türkiye haritası aktif. Oyuna girip sol taraftaki Navigasyon panelinden şehir seçebilirsin.',
         'btn-jobs': 'Nakliye İşleri Aşama 3\'te eklenecek.',
         'btn-garage': 'Garaj sistemi Aşama 5\'te eklenecek.',
         'btn-gallery': 'Araç Galerisi Aşama 5\'te eklenecek.',

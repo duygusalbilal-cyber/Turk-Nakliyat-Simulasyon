@@ -1,63 +1,33 @@
 import { cities, getCityById } from './cities.js';
 
-// Basit ölçek: 1 birim ≈ 10 km
-const SCALE = 10;
+const SCALE = 8;
 const CENTER_LAT = 39.0;
 const CENTER_LON = 35.0;
 
 export function latLonToWorld(lat, lon) {
-  const x = (lon - CENTER_LON) * SCALE * 8.5; // boylam ölçeği
-  const z = (CENTER_LAT - lat) * SCALE * 11;  // enlem ölçeği
+  const x = (lon - CENTER_LON) * SCALE * 10;
+  const z = (CENTER_LAT - lat) * SCALE * 12;
   return { x, z };
 }
 
-// Ana otoyol ve devlet yolu bağlantıları (gerçek güzergâhlara dayalı basitleştirilmiş)
 export const roads = [
-  // O-4 İstanbul - Ankara
-  { from: "istanbul", to: "kocaeli", type: "otoyol", name: "O-4" },
-  { from: "kocaeli", to: "sakarya", type: "otoyol", name: "O-4" },
-  { from: "sakarya", to: "duzce", type: "otoyol", name: "O-4" },
-  { from: "duzce", to: "bolu", type: "otoyol", name: "O-4" },
-  { from: "bolu", to: "ankara", type: "otoyol", name: "O-4" },
-  
-  // O-5 İstanbul - İzmir
-  { from: "istanbul", to: "yalova", type: "otoyol", name: "O-5" },
-  { from: "yalova", to: "bursa", type: "otoyol", name: "O-5" },
-  { from: "bursa", to: "balikesir", type: "otoyol", name: "O-5" },
-  { from: "balikesir", to: "manisa", type: "otoyol", name: "O-5" },
-  { from: "manisa", to: "izmir", type: "otoyol", name: "O-5" },
-  
-  // Diğer önemli bağlantılar
-  { from: "ankara", to: "eskisehir", type: "devlet", name: "D-200" },
-  { from: "ankara", to: "konya", type: "devlet", name: "D-750" },
-  { from: "ankara", to: "kayseri", type: "devlet", name: "D-200" },
-  { from: "izmir", to: "aydin", type: "devlet", name: "D-550" },
-  { from: "antalya", to: "burdur", type: "devlet", name: "D-650" },
-  { from: "antalya", to: "isparta", type: "devlet", name: "D-685" },
-  { from: "adana", to: "mersin", type: "otoyol", name: "O-51" },
-  { from: "adana", to: "gaziantep", type: "otoyol", name: "O-52" },
-  { from: "gaziantep", to: "sanliurfa", type: "devlet", name: "D-400" },
-  { from: "sanliurfa", to: "diyarbakir", type: "devlet", name: "D-885" },
-  { from: "diyarbakir", to: "malatya", type: "devlet", name: "D-885" },
-  { from: "malatya", to: "elazig", type: "devlet", name: "D-300" },
-  { from: "elazig", to: "erzincan", type: "devlet", name: "D-100" },
-  { from: "erzincan", to: "erzurum", type: "devlet", name: "D-100" },
-  { from: "erzurum", to: "van", type: "devlet", name: "D-100" },
-  { from: "samsun", to: "trabzon", type: "devlet", name: "D-010" },
-  { from: "trabzon", to: "rize", type: "devlet", name: "D-010" },
-  { from: "istanbul", to: "tekirdag", type: "devlet", name: "D-100" },
-  { from: "tekirdag", to: "edirne", type: "devlet", name: "D-100" },
-  { from: "bursa", to: "eskisehir", type: "devlet", name: "D-230" },
-  { from: "konya", to: "antalya", type: "devlet", name: "D-695" },
-  { from: "kayseri", to: "sivas", type: "devlet", name: "D-260" },
-  { from: "sivas", to: "erzurum", type: "devlet", name: "D-100" }
+  { from: "istanbul", to: "kocaeli", type: "otoyol" },
+  { from: "kocaeli", to: "sakarya", type: "otoyol" },
+  { from: "sakarya", to: "ankara", type: "otoyol" },
+  { from: "istanbul", to: "bursa", type: "otoyol" },
+  { from: "bursa", to: "balikesir", type: "otoyol" },
+  { from: "balikesir", to: "izmir", type: "otoyol" },
+  { from: "ankara", to: "eskisehir", type: "devlet" },
+  { from: "ankara", to: "konya", type: "devlet" },
+  { from: "ankara", to: "kayseri", type: "devlet" },
+  { from: "adana", to: "gaziantep", type: "otoyol" },
+  { from: "istanbul", to: "tekirdag", type: "devlet" },
+  { from: "tekirdag", to: "edirne", type: "devlet" }
 ];
 
 export class TurkeyMap {
   constructor(scene) {
     this.scene = scene;
-    this.cityMarkers = {};
-    this.roadMeshes = [];
     this.graph = this.buildGraph();
     this.createMap();
   }
@@ -67,8 +37,8 @@ export class TurkeyMap {
     cities.forEach(c => graph[c.id] = []);
     roads.forEach(r => {
       const dist = this.distance(r.from, r.to);
-      graph[r.from].push({ to: r.to, dist, type: r.type });
-      graph[r.to].push({ to: r.from, dist, type: r.type });
+      graph[r.from].push({ to: r.to, dist });
+      graph[r.to].push({ to: r.from, dist });
     });
     return graph;
   }
@@ -81,26 +51,20 @@ export class TurkeyMap {
     const dLat = (c2.lat - c1.lat) * Math.PI / 180;
     const dLon = (c2.lon - c1.lon) * Math.PI / 180;
     const a = Math.sin(dLat/2)**2 + Math.cos(c1.lat*Math.PI/180) * Math.cos(c2.lat*Math.PI/180) * Math.sin(dLon/2)**2;
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
   }
 
   createMap() {
-    // Şehir işaretleri
     cities.forEach(city => {
       const pos = latLonToWorld(city.lat, city.lon);
       const marker = new THREE.Mesh(
-        new THREE.CylinderGeometry(2, 2, 1, 8),
+        new THREE.CylinderGeometry(3, 3, 2, 8),
         new THREE.MeshLambertMaterial({ color: 0x00d4ff })
       );
       marker.position.set(pos.x, 1, pos.z);
-      marker.userData = { cityId: city.id, name: city.name };
       this.scene.add(marker);
-      this.cityMarkers[city.id] = marker;
-
-      // Şehir adı (basit sprite yerine text yerine boş bırakıldı, ileride eklenebilir)
     });
 
-    // Yollar
     roads.forEach(road => {
       const from = getCityById(road.from);
       const to = getCityById(road.to);
@@ -110,21 +74,19 @@ export class TurkeyMap {
       const p2 = latLonToWorld(to.lat, to.lon);
 
       const points = [
-        new THREE.Vector3(p1.x, 0.2, p1.z),
-        new THREE.Vector3(p2.x, 0.2, p2.z)
+        new THREE.Vector3(p1.x, 0.3, p1.z),
+        new THREE.Vector3(p2.x, 0.3, p2.z)
       ];
       const geometry = new THREE.BufferGeometry().setFromPoints(points);
       const material = new THREE.LineBasicMaterial({
-        color: road.type === "otoyol" ? 0xff4444 : 0xaaaaaa,
-        linewidth: 2
+        color: road.type === "otoyol" ? 0xff3333 : 0xcccccc,
+        linewidth: 3
       });
       const line = new THREE.Line(geometry, material);
       this.scene.add(line);
-      this.roadMeshes.push(line);
     });
   }
 
-  // Dijkstra ile rota hesapla
   findRoute(startId, endId) {
     const distances = {};
     const prev = {};
@@ -142,7 +104,7 @@ export class TurkeyMap {
           current = id;
         }
       }
-      if (current === null || current === endId) break;
+      if (!current || current === endId) break;
       unvisited.delete(current);
 
       for (const neighbor of this.graph[current] || []) {
@@ -161,13 +123,5 @@ export class TurkeyMap {
       current = prev[current];
     }
     return path.length > 1 ? { path, distance: distances[endId] } : null;
-  }
-
-  highlightRoute(path) {
-    // Önceki vurguları temizle (basit versiyon)
-    this.roadMeshes.forEach(mesh => {
-      mesh.material.color.set(mesh.userData.originalColor || 0xaaaaaa);
-    });
-    // Gerçek vurgulama için road mesh'lerine referans eklenebilir
   }
 }
