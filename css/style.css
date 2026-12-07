@@ -67,11 +67,6 @@ body {
 .menu-btn:hover {
     transform: translateY(-2px);
     box-shadow: 0 5px 20px rgba(0, 212, 255, 0.5);
-    background: linear-gradient(90deg, #00ffff, #00bfff);
-}
-
-.menu-btn:active {
-    transform: translateY(0);
 }
 
 .version {
@@ -105,10 +100,6 @@ body {
     margin: 5px 0;
     padding: 3px 0;
     border-bottom: 1px solid rgba(0, 212, 255, 0.3);
-}
-
-.hud-item:last-child {
-    border-bottom: none;
 }
 
 #controls-info {
@@ -179,22 +170,4 @@ body {
     font-size: 30px;
     cursor: pointer;
     color: #00d4ff;
-}
-
-.close:hover {
-    color: #fff;
-}
-
-@media (max-width: 768px) {
-    .menu-container h1 {
-        font-size: 1.6rem;
-    }
-    .menu-btn {
-        padding: 12px 20px;
-        font-size: 1rem;
-    }
-    #hud {
-        font-size: 0.8rem;
-        padding: 10px;
-    }
 }
