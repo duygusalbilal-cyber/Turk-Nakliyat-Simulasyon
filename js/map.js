@@ -11,38 +11,45 @@ export function latLonToWorld(lat, lon) {
 }
 
 export const roads = [
-  // Marmara - İç Anadolu
+  // Ana otoyol ve bağlantılar
   { from: "istanbul", to: "kocaeli", type: "otoyol" },
   { from: "kocaeli", to: "sakarya", type: "otoyol" },
-  { from: "sakarya", to: "ankara", type: "otoyol" },
-  { from: "istanbul", to: "bursa", type: "otoyol" },
+  { from: "sakarya", to: "duzce", type: "otoyol" },
+  { from: "duzce", to: "bolu", type: "otoyol" },
+  { from: "bolu", to: "ankara", type: "otoyol" },
+  { from: "istanbul", to: "yalova", type: "otoyol" },
+  { from: "yalova", to: "bursa", type: "otoyol" },
   { from: "bursa", to: "balikesir", type: "otoyol" },
-  { from: "balikesir", to: "izmir", type: "otoyol" },
+  { from: "balikesir", to: "manisa", type: "otoyol" },
+  { from: "manisa", to: "izmir", type: "otoyol" },
   { from: "istanbul", to: "tekirdag", type: "devlet" },
   { from: "tekirdag", to: "edirne", type: "devlet" },
   { from: "ankara", to: "eskisehir", type: "devlet" },
   { from: "ankara", to: "konya", type: "devlet" },
   { from: "ankara", to: "kayseri", type: "devlet" },
-
-  // Güney
-  { from: "adana", to: "gaziantep", type: "otoyol" },
-  { from: "adana", to: "mersin", type: "otoyol" },
-  { from: "konya", to: "antalya", type: "devlet" },
-
-  // Karadeniz bağlantıları (yeni)
   { from: "ankara", to: "samsun", type: "devlet" },
   { from: "samsun", to: "trabzon", type: "devlet" },
   { from: "trabzon", to: "rize", type: "devlet" },
-  { from: "samsun", to: "ordu", type: "devlet" },
-  { from: "ankara", to: "corum", type: "devlet" },
-  { from: "corum", to: "samsun", type: "devlet" },
-
-  // Doğu bağlantıları
+  { from: "rize", to: "artvin", type: "devlet" },
+  { from: "konya", to: "antalya", type: "devlet" },
+  { from: "antalya", to: "burdur", type: "devlet" },
+  { from: "adana", to: "mersin", type: "otoyol" },
+  { from: "adana", to: "gaziantep", type: "otoyol" },
+  { from: "gaziantep", to: "sanliurfa", type: "devlet" },
+  { from: "sanliurfa", to: "diyarbakir", type: "devlet" },
+  { from: "diyarbakir", to: "malatya", type: "devlet" },
+  { from: "malatya", to: "elazig", type: "devlet" },
+  { from: "elazig", to: "erzincan", type: "devlet" },
+  { from: "erzincan", to: "erzurum", type: "devlet" },
+  { from: "erzurum", to: "van", type: "devlet" },
   { from: "kayseri", to: "sivas", type: "devlet" },
   { from: "sivas", to: "erzurum", type: "devlet" },
-  { from: "erzurum", to: "van", type: "devlet" },
-  { from: "gaziantep", to: "sanliurfa", type: "devlet" },
-  { from: "sanliurfa", to: "diyarbakir", type: "devlet" }
+  { from: "izmir", to: "aydin", type: "devlet" },
+  { from: "aydin", to: "denizli", type: "devlet" },
+  { from: "denizli", to: "antalya", type: "devlet" },
+  { from: "bursa", to: "eskisehir", type: "devlet" },
+  { from: "ankara", to: "corum", type: "devlet" },
+  { from: "corum", to: "samsun", type: "devlet" }
 ];
 
 export class TurkeyMap {
@@ -68,7 +75,7 @@ export class TurkeyMap {
   distance(id1, id2) {
     const c1 = getCityById(id1);
     const c2 = getCityById(id2);
-    if (!c1 || !c2) return 150;
+    if (!c1 || !c2) return 200;
     const R = 6371;
     const dLat = (c2.lat - c1.lat) * Math.PI / 180;
     const dLon = (c2.lon - c1.lon) * Math.PI / 180;
@@ -80,7 +87,7 @@ export class TurkeyMap {
     cities.forEach(city => {
       const pos = latLonToWorld(city.lat, city.lon);
       const marker = new THREE.Mesh(
-        new THREE.CylinderGeometry(3, 3, 2, 8),
+        new THREE.CylinderGeometry(4, 4, 2, 8),
         new THREE.MeshLambertMaterial({ color: 0x00d4ff })
       );
       marker.position.set(pos.x, 1, pos.z);
@@ -96,13 +103,13 @@ export class TurkeyMap {
       const p2 = latLonToWorld(to.lat, to.lon);
 
       const points = [
-        new THREE.Vector3(p1.x, 0.3, p1.z),
-        new THREE.Vector3(p2.x, 0.3, p2.z)
+        new THREE.Vector3(p1.x, 0.5, p1.z),
+        new THREE.Vector3(p2.x, 0.5, p2.z)
       ];
       const geometry = new THREE.BufferGeometry().setFromPoints(points);
       const material = new THREE.LineBasicMaterial({
-        color: road.type === "otoyol" ? 0xff3333 : 0xcccccc,
-        linewidth: 3
+        color: road.type === "otoyol" ? 0xff2222 : 0xdddddd,
+        linewidth: 2
       });
       const line = new THREE.Line(geometry, material);
       this.scene.add(line);
@@ -110,6 +117,8 @@ export class TurkeyMap {
   }
 
   findRoute(startId, endId) {
+    if (!this.graph[startId] || !this.graph[endId]) return null;
+
     const distances = {};
     const prev = {};
     const unvisited = new Set(Object.keys(this.graph));
@@ -132,7 +141,7 @@ export class TurkeyMap {
 
       for (const neighbor of this.graph[current] || []) {
         const alt = distances[current] + neighbor.dist;
-        if (alt < (distances[neighbor.to] || Infinity)) {
+        if (alt < distances[neighbor.to]) {
           distances[neighbor.to] = alt;
           prev[neighbor.to] = current;
         }
@@ -141,13 +150,11 @@ export class TurkeyMap {
 
     const path = [];
     let current = endId;
-    while (current && prev[current]) {
+    while (current) {
       path.unshift(current);
       current = prev[current];
+      if (!current && path[0] !== startId) return null;
     }
-    if (current === startId) path.unshift(startId);
-
-    return path.length > 1 ? { path, distance: distances[endId] } : null;
+    return path.length > 1 && distances[endId] < Infinity ? { path, distance: distances[endId] } : null;
   }
 }
-  
