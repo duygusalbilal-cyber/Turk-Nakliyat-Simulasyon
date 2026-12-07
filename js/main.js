@@ -12,30 +12,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeBtn = document.querySelector('.close');
 
     const modalButtons = {
-        'btn-career': 'Kariyer sistemi Aşama 5\'te eklenecek.',
-        'btn-map': 'Türkiye haritası aktif. Oyuna girip sol taraftaki Navigasyon panelinden şehir seçebilirsin.',
-        'btn-jobs': 'Nakliye İşleri Aşama 3\'te eklenecek.',
-        'btn-garage': 'Garaj sistemi Aşama 5\'te eklenecek.',
-        'btn-gallery': 'Araç Galerisi Aşama 5\'te eklenecek.',
-        'btn-company': 'Şirket kurma Aşama 5\'te eklenecek.',
-        'btn-bank': 'Banka sistemi Aşama 5\'te eklenecek.',
-        'btn-settings': 'Ayarlar Aşama 6\'da eklenecek.'
+        'btn-career': 'Kariyer bilgilerin burada görünecek. (Aşama 5)',
+        'btn-map': 'Harita ve navigasyon oyunda aktif. Sol panelden şehir seç.',
+        'btn-jobs': 'Nakliye işleri oyunda aktif. Sol panelden iş alabilirsin.',
+        'btn-garage': 'Garaj sistemi geliştiriliyor. (Aşama 5)',
+        'btn-gallery': 'Araç galerisi geliştiriliyor. (Aşama 5)',
+        'btn-company': 'Şirket sistemi geliştiriliyor. (Aşama 5)',
+        'btn-bank': 'Banka ve kredi sistemi geliştiriliyor. (Aşama 5)',
+        'btn-settings': 'Ayarlar ve kayıt sistemi aktif. Oyun otomatik kaydedilir.'
     };
 
     Object.keys(modalButtons).forEach(id => {
-        document.getElementById(id).addEventListener('click', () => {
-            modalBody.innerHTML = `<h2>${document.getElementById(id).textContent}</h2><p>${modalButtons[id]}</p>`;
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', () => {
+            modalBody.innerHTML = `<h2>${el.textContent}</h2><p>${modalButtons[id]}</p>`;
             modal.style.display = 'flex';
         });
     });
 
-    closeBtn.addEventListener('click', () => {
-        modal.style.display = 'none';
-    });
-
-    window.addEventListener('click', (e) => {
-        if (e.target === modal) modal.style.display = 'none';
-    });
+    if (closeBtn) closeBtn.addEventListener('click', () => modal.style.display = 'none');
+    window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
 
     btnStart.addEventListener('click', () => {
         menu.style.display = 'none';
@@ -49,7 +45,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     btnMenu.addEventListener('click', () => {
-        if (game) game.pause();
+        if (game) {
+            game.pause();
+            game.save();
+        }
         gameContainer.style.display = 'none';
         menu.style.display = 'flex';
     });
