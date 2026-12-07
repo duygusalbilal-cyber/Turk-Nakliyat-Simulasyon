@@ -11,18 +11,38 @@ export function latLonToWorld(lat, lon) {
 }
 
 export const roads = [
+  // Marmara - İç Anadolu
   { from: "istanbul", to: "kocaeli", type: "otoyol" },
   { from: "kocaeli", to: "sakarya", type: "otoyol" },
   { from: "sakarya", to: "ankara", type: "otoyol" },
   { from: "istanbul", to: "bursa", type: "otoyol" },
   { from: "bursa", to: "balikesir", type: "otoyol" },
   { from: "balikesir", to: "izmir", type: "otoyol" },
+  { from: "istanbul", to: "tekirdag", type: "devlet" },
+  { from: "tekirdag", to: "edirne", type: "devlet" },
   { from: "ankara", to: "eskisehir", type: "devlet" },
   { from: "ankara", to: "konya", type: "devlet" },
   { from: "ankara", to: "kayseri", type: "devlet" },
+
+  // Güney
   { from: "adana", to: "gaziantep", type: "otoyol" },
-  { from: "istanbul", to: "tekirdag", type: "devlet" },
-  { from: "tekirdag", to: "edirne", type: "devlet" }
+  { from: "adana", to: "mersin", type: "otoyol" },
+  { from: "konya", to: "antalya", type: "devlet" },
+
+  // Karadeniz bağlantıları (yeni)
+  { from: "ankara", to: "samsun", type: "devlet" },
+  { from: "samsun", to: "trabzon", type: "devlet" },
+  { from: "trabzon", to: "rize", type: "devlet" },
+  { from: "samsun", to: "ordu", type: "devlet" },
+  { from: "ankara", to: "corum", type: "devlet" },
+  { from: "corum", to: "samsun", type: "devlet" },
+
+  // Doğu bağlantıları
+  { from: "kayseri", to: "sivas", type: "devlet" },
+  { from: "sivas", to: "erzurum", type: "devlet" },
+  { from: "erzurum", to: "van", type: "devlet" },
+  { from: "gaziantep", to: "sanliurfa", type: "devlet" },
+  { from: "sanliurfa", to: "diyarbakir", type: "devlet" }
 ];
 
 export class TurkeyMap {
@@ -37,6 +57,8 @@ export class TurkeyMap {
     cities.forEach(c => graph[c.id] = []);
     roads.forEach(r => {
       const dist = this.distance(r.from, r.to);
+      if (!graph[r.from]) graph[r.from] = [];
+      if (!graph[r.to]) graph[r.to] = [];
       graph[r.from].push({ to: r.to, dist });
       graph[r.to].push({ to: r.from, dist });
     });
@@ -46,7 +68,7 @@ export class TurkeyMap {
   distance(id1, id2) {
     const c1 = getCityById(id1);
     const c2 = getCityById(id2);
-    if (!c1 || !c2) return 100;
+    if (!c1 || !c2) return 150;
     const R = 6371;
     const dLat = (c2.lat - c1.lat) * Math.PI / 180;
     const dLon = (c2.lon - c1.lon) * Math.PI / 180;
@@ -90,9 +112,9 @@ export class TurkeyMap {
   findRoute(startId, endId) {
     const distances = {};
     const prev = {};
-    const unvisited = new Set(cities.map(c => c.id));
+    const unvisited = new Set(Object.keys(this.graph));
 
-    cities.forEach(c => distances[c.id] = Infinity);
+    Object.keys(this.graph).forEach(id => distances[id] = Infinity);
     distances[startId] = 0;
 
     while (unvisited.size > 0) {
@@ -104,12 +126,13 @@ export class TurkeyMap {
           current = id;
         }
       }
-      if (!current || current === endId) break;
+      if (!current || distances[current] === Infinity) break;
+      if (current === endId) break;
       unvisited.delete(current);
 
       for (const neighbor of this.graph[current] || []) {
         const alt = distances[current] + neighbor.dist;
-        if (alt < distances[neighbor.to]) {
+        if (alt < (distances[neighbor.to] || Infinity)) {
           distances[neighbor.to] = alt;
           prev[neighbor.to] = current;
         }
@@ -118,10 +141,13 @@ export class TurkeyMap {
 
     const path = [];
     let current = endId;
-    while (current) {
+    while (current && prev[current]) {
       path.unshift(current);
       current = prev[current];
     }
+    if (current === startId) path.unshift(startId);
+
     return path.length > 1 ? { path, distance: distances[endId] } : null;
   }
 }
+  
