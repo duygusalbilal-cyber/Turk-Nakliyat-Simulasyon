@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Türkiye Nakliyat Simülatörü</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <div id="main-menu" class="menu-screen">
+        <div class="menu-container">
+            <h1>TÜRKİYE NAKLİYAT SİMÜLATÖRÜ</h1>
+            <div class="menu-buttons">
+                <button id="btn-start" class="menu-btn">Oyuna Başla</button>
+                <button id="btn-career" class="menu-btn">Kariyerim</button>
+                <button id="btn-map" class="menu-btn">Türkiye Haritası</button>
+                <button id="btn-jobs" class="menu-btn">Nakliye İşleri</button>
+                <button id="btn-garage" class="menu-btn">Kamyon Garajım</button>
+                <button id="btn-gallery" class="menu-btn">Araç Galerisi</button>
+                <button id="btn-company" class="menu-btn">Şirketim</button>
+                <button id="btn-bank" class="menu-btn">Banka</button>
+                <button id="btn-settings" class="menu-btn">Ayarlar</button>
+            </div>
+            <p class="version">Aşama 1 - Temel Sürüş Sistemi | v0.1</p>
+        </div>
+    </div>
+
+    <div id="game-container" style="display: none;">
+        <div id="hud">
+            <div class="hud-item" id="speed">0 km/h</div>
+            <div class="hud-item" id="gear">Vites: N</div>
+            <div class="hud-item" id="fuel">Yakıt: 100%</div>
+            <div class="hud-item" id="damage">Hasar: 0%</div>
+            <div class="hud-item" id="nav">Navigasyon: Yok</div>
+            <div class="hud-item" id="distance">Kalan: -- km</div>
+            <div class="hud-item" id="money">Para: 5.000 TL</div>
+        </div>
+        <div id="controls-info">
+            <p>Kontroller: WASD / Ok Tuşları - Sürüş | C - Kamera Değiştir | Space - Fren | Shift - El Freni</p>
+        </div>
+        <button id="btn-menu" class="hud-btn">Menü</button>
+        <div id="camera-mode">Kamera: Kabin</div>
+    </div>
+
+    <div id="modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
